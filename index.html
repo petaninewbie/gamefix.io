@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klinik Web No-Code: Fix My Site!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 32, 90, 0.3);
+            --primary-blue: #0ea5e9;
+            --primary-blue-hover: #0284c7;
+            --accent-blue: #38bdf8;
+            --success-green: #10b981;
+            --danger-red: #ef4444;
+            --text-light: #f8fafc;
+            --text-muted: #cbd5e1;
+            --glass-card: rgba(15, 23, 42, 0.65);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0c4a6e 100%);
+            background-attachment: fixed;
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background shapes for glassmorphism effect */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.6;
+        }
+
+        body::before {
+            width: 40vw;
+            height: 40vw;
+            background: #38bdf8;
+            top: -10vw;
+            left: -10vw;
+        }
+
+        body::after {
+            width: 30vw;
+            height: 30vw;
+            background: #818cf8;
+            bottom: -5vw;
+            right: -5vw;
+        }
+
+        .clinic-container {
+            background: var(--glass-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            width: 100%;
+            max-width: 800px;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Klinik */
+        .clinic-header {
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .clinic-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: linear-gradient(to right, #38bdf8, #e0f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .clinic-header p {
+            font-size: 15px;
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        .doctor-badge {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: rgba(56, 189, 248, 0.2);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #bae6fd;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Screen Wrapper */
+        .screen {
+            padding: 40px;
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Rekam Medis Pasien (Skenario Kasus) */
+        .patient-file {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 6px solid #f59e0b;
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.02);
+        }
+
+        .patient-meta {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fbbf24;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .patient-file h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #f1f5f9;
+        }
+
+        .symptom-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 15px;
+            color: #fcd34d;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* Simulasi Visual Eror */
+        .error-mockup {
+            background: rgba(0, 0, 0, 0.4);
+            color: #fca5a5;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+            border-left: 4px solid var(--danger-red);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Pilihan Resep / Solusi */
+        .prescription-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .prescription-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 18px 24px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: left;
+            font-size: 15px;
+            color: var(--text-light);
+            line-height: 1.5;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prescription-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .prescription-card:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            background: rgba(56, 189, 248, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .prescription-card:hover::before {
+            left: 100%;
+        }
+
+        .prescription-card.correct {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--success-green);
+            color: #a7f3d0;
+            font-weight: 600;
+        }
+
+        .prescription-card.wrong {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: var(--danger-red);
+            color: #fecaca;
+        }
+
+        /* Status & Navigasi */
+        .clinic-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-blue));
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.5);
+            background: linear-gradient(135deg, var(--primary-blue-hover), var(--primary-blue));
+        }
+        
+        .btn-success { 
+            background: linear-gradient(135deg, #059669, #10b981);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        .btn-success:hover { 
+            background: linear-gradient(135deg, #047857, #059669);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+        }
+
+        .progress-text {
+            font-weight: 600;
+            color: var(--accent-blue);
+            font-size: 15px;
+            letter-spacing: 1px;
+        }
+
+        /* Diagnosis Feedback Box */
+        .diagnosis-report {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            font-size: 15px;
+            line-height: 1.6;
+            animation: fadeIn 0.4s ease;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+        }
+
+        /* UI Hasil Akhir */
+        .rating-star {
+            font-size: 60px;
+            margin: 25px 0;
+            animation: pulse 1.5s infinite alternate ease-in-out;
+            filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.5));
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1) translateY(0); }
+            to { transform: scale(1.1) translateY(-10px); }
+        }
+
+        .result-title {
+            font-size: 32px;
+            background: linear-gradient(to right, #fde047, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        
+        .result-box {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 20px;
+            border-radius: 16px;
+            display: inline-block;
+            font-weight: 700;
+            color: #bae6fd;
+            font-size: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        /* Screen centered utilities */
+        .text-center { text-align: center; }
+        .text-muted { color: var(--text-muted); }
+        .mb-15 { margin-bottom: 15px; }
+        .mb-25 { margin-bottom: 25px; }
+        .my-15-25 { margin: 15px 0 25px 0; }
+        .fs-15 { font-size: 15px; }
+        .fs-70 { font-size: 70px; }
+        .lh-16 { line-height: 1.6; }
+
+    </style>
+</head>
+<body>
+
+    <div class="clinic-container">
+        <div class="clinic-header">
+            <h1><span>🩺</span> Dokter Website: Fix My Site!</h1>
+            <p>Uji Kompetensi Troubleshooting & Konsep Google Sites</p>
+            <div class="doctor-badge" id="reputation-badge">Reputasi: 0 XP</div>
+        </div>
+
+        <div id="screen-welcome" class="screen active text-center">
+            <div class="fs-70 mb-15">🏥</div>
+            <h2>Selamat Datang di Klinik Spesialis Google Sites</h2>
+            <p class="my-15-25 fs-15 text-muted lh-16">
+                Banyak kreator pemula membuat Google Sites mereka tanpa menyadari adanya kesalahan teknis (*error*) yang membuat pengunjung bingung. Sebagai <strong>Dokter Website</strong>, Anda ditugaskan menganalisis 4 rekam medis situs yang "sakit" dan memberikan tindakan perbaikan yang tepat!
+            </p>
+            <button class="btn" onclick="startClinic()">Buka Praktik Dokter</button>
+        </div>
+
+        <div id="screen-game" class="screen">
+            <div class="patient-file">
+                <div class="patient-meta" id="patient-id">Kasus Malpraktik #1</div>
+                <h3 id="patient-name">Website Portofolio Siswa Budi</h3>
+                <div class="symptom-box">
+                    <strong>⚠️ Keluhan Pengunjung:</strong><br>
+                    <span id="patient-symptom">"Dok, saya mau memeriksa dokumen tugas Budi di Google Sites-nya, tapi di bagian tengah halaman cuma ada kotak abu-abu kosong."</span>
+                </div>
+                <div class="error-mockup" id="error-visual">
+                    HTTP 403: You need permission / Akses Dibatasi
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 10px;">📋 Pilih Tindakan Medis (Solusi Terbaik):</h3>
+            <div class="prescription-list" id="prescription-options">
+            </div>
+
+            <div id="diagnosis-report" class="diagnosis-report"></div>
+
+            <div class="clinic-footer">
+                <span class="progress-text" id="clinic-progress">Pasien: 1 / 4</span>
+                <button class="btn btn-success" id="btn-next-patient" style="display: none;" onclick="nextPatient()">Sembuhkan Pasien Berikutnya →</button>
+            </div>
+        </div>
+
+        <div id="screen-result" class="screen text-center">
+            <div class="rating-star" id="final-icon">⭐⭐⭐</div>
+            <h2 id="result-title" class="result-title">Dokter Spesialis Utama!</h2>
+            <p id="result-desc" class="my-15-25 fs-15 text-muted lh-16">
+                Anda telah menyelesaikan semua penanganan masalah teknis dengan akurasi tinggi.
+            </p>
+            <div class="result-box" id="final-score">
+                Total Reputasi: 100 XP
+            </div>
+            <br>
+            <button class="btn" onclick="restartClinic()">Buka Praktik Baru</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Pasien Kasus Google Sites
+        const patientsData = [
+            {
+                id: "Kasus Malpraktik #1",
+                name: "Website Portofolio Elektronik (E-Portfolio) Ani",
+                symptom: "Ani menyematkan berkas Google Docs laporan magang ke Google Sites-nya. Namun saat kepala sekolah membuka link website Ani lewat komputer rumah, dokumen tersebut meminta akses masuk (Sign-In) dan memicu pesan eror.",
+                visual: "🔒 Google Drive: Anda memerlukan izin. Hubungi pemilik atau login dengan akun yang memiliki akses.",
+                options: [
+                    { text: "Ani harus mengganti tema Google Sites miliknya menjadi tema Aristoteles.", correct: false },
+                    { text: "Ani lupa mengubah setelan berbagi (Sharing Settings) pada file Google Docs-nya di Google Drive menjadi 'Siapa saja yang memiliki link dapat melihat'.", correct: true },
+                    { text: "Ani harus menghapus Google Sites tersebut dan membuat kode HTML baru dari nol.", correct: false },
+                    { text: "Ani harus mentransfer kepemilikan Google Sites langsung ke komputer Kepala Sekolah.", correct: false }
+                ],
+                explanation: "<strong>Analisis Dokter:</strong> Komponen Google Workspace (Docs, Slides, Sheets) yang disematkan ke Google Sites tetap mematuhi aturan privasi Google Drive asal berkasnya. Mengubah status publik berkas induk di Drive adalah obatnya!"
+            },
+            {
+                id: "Kasus Malpraktik #2",
+                name: "Situs Toko Aksesoris 'No-Code Craft'",
+                symptom: "Pemilik toko mengeluh karena dia membuat spanduk (banner) promosi teks menggunakan gambar statis. Saat dicoba di komputer toko tampilannya sangat estetik, tetapi saat pelanggan membuka lewat HP, teks promo pada gambar terpotong separuh dan tidak bisa dibaca.",
+                visual: "📱 Mobile View Emulation: Banner_Promo.png [Teks Terpotong / Not Responsive]",
+                options: [
+                    { text: "Gunakan fitur kotak teks (Text Box) bawaan Google Sites yang sudah mendukung tata letak responsif otomatis, alih-alih memaksakan teks mati di dalam file gambar besar.", correct: true },
+                    { text: "Meminta semua pelanggan toko membeli monitor komputer berukuran besar agar tidak membuka web lewat HP.", correct: false },
+                    { text: "Menurunkan kualitas gambar spanduk menjadi sangat kecil agar muat di memori ponsel.", correct: false },
+                    { text: "Mengubah link tombol website menjadi link panggilan telepon seluler langsung.", correct: false }
+                ],
+                explanation: "<strong>Analisis Dokter:</strong> Menulis teks langsung menggunakan elemen 'Text Box' di Google Sites menjamin fleksibilitas responsif di berbagai resolusi layar (PC, Tablet, Ponsel) secara otomatis tanpa manipulasi CSS."
+            },
+            {
+                id: "Kasus Malpraktik #3",
+                name: "Situs Ujian Sekolah Guru Joko",
+                symptom: "Pak Joko menyematkan kuis berbasis Google Forms di Google Sites kelasnya. Ketika para siswa mencoba mengerjakan kuis menggunakan akun Gmail pribadi mereka di rumah, muncul pesan eror bahwa formulir tidak dapat diakses di luar organisasi sekolah.",
+                visual: "❌ Google Forms: Dokumen ini hanya dapat diakses oleh pengguna di dalam organisasi pemilik.",
+                options: [
+                    { text: "Pak Joko harus menonaktifkan fitur 'Batasi untuk pengguna di [Nama Organisasi/Sekolah]' pada menu setelan Google Forms miliknya sebelum menyematkannya.", correct: true },
+                    { text: "Pak Joko harus membagikan kata sandi (password) email pribadinya kepada seluruh murid.", correct: false },
+                    { text: "Menambahkan komponen tombol (Button) cadangan di bawah formulir yang rusak.", correct: false },
+                    { text: "Siswa diwajibkan melakukan instalasi ulang Google Chrome di gawai masing-masing.", correct: false }
+                ],
+                explanation: "<strong>Analisis Dokter:</strong> Akun Google Workspace institusi (pendidikan/perusahaan) secara otomatis mengunci Google Forms demi keamanan ujian internal. Pembatasan ini wajib dimatikan jika target audiens web bersifat publik/luar organisasi."
+            },
+            {
+                id: "Kasus Malpraktik #4",
+                name: "Situs Komunitas Belajar Bersama",
+                symptom: "Halaman web sudah selesai dihias dengan cantik dan rapi. Namun, saat pemilik situs membagikan tautan yang ada di bilah alamat browsernya (URL Bar) seperti 'sites.google.com/v2/edit/site-belajar...', orang lain tidak bisa melihat hasilnya dan dialihkan ke beranda akun Google masing-masing.",
+                visual: "🔗 URL Error: sites.google.com/v2/edit/... [Mode Editor Terbuka]",
+                options: [
+                    { text: "Situs belum dipublikasikan, pemilik harus menekan tombol 'Publikasikan' (Publish) terlebih dahulu dan membagikan link situs publik yang benar, bukan URL mode editor.", correct: true },
+                    { text: "Google Sites tersebut terkena virus komputer dan harus segera diinstal ulang OS komputernya.", correct: false },
+                    { text: "Pemilik website harus membayar biaya langganan bulanan Google Sites agar link-nya aktif.", correct: false },
+                    { text: "Mengganti format nama judul halaman situs menggunakan kombinasi huruf kapital semua.", correct: false }
+                ],
+                explanation: "<strong>Analisis Dokter:</strong> Tautan yang memuat kata '/edit' merupakan ruang kerja pribadi kreator. Agar situs bisa dinikmati publik, proses publikasi wajib dilakukan untuk memperoleh URL komersial/publik yang sah."
+            }
+        ];
+
+        let currentPatientIndex = 0;
+        let score = 0;
+        let isOptionSelected = false;
+
+        function startClinic() {
+            document.getElementById('screen-welcome').style.display = 'none';
+            document.getElementById('screen-game').style.display = 'block';
+            loadPatient();
+        }
+
+        function loadPatient() {
+            isOptionSelected = false;
+            document.getElementById('btn-next-patient').style.display = 'none';
+            document.getElementById('diagnosis-report').style.display = 'none';
+
+            const p = patientsData[currentPatientIndex];
+
+            // Render konten kasus
+            document.getElementById('patient-id').innerText = p.id;
+            document.getElementById('patient-name').innerText = p.name;
+            document.getElementById('patient-symptom').innerText = p.symptom;
+            document.getElementById('error-visual').innerText = p.visual;
+            document.getElementById('clinic-progress').innerText = `Pasien: ${currentPatientIndex + 1} / ${patientsData.length}`;
+
+            // Render opsi resep medis
+            const optionsContainer = document.getElementById('prescription-options');
+            optionsContainer.innerHTML = '';
+
+            p.options.forEach((opt, idx) => {
+                const card = document.createElement('button');
+                card.className = 'prescription-card';
+                card.innerText = opt.text;
+                card.onclick = () => selectPrescription(card, opt.correct, p.explanation);
+                optionsContainer.appendChild(card);
+            });
+        }
+
+        function selectPrescription(selectedCard, isCorrect, explanation) {
+            if (isOptionSelected) return; // Kunci pilihan berganda
+            isOptionSelected = true;
+
+            const reportBox = document.getElementById('diagnosis-report');
+            reportBox.innerHTML = explanation;
+            reportBox.style.display = 'block';
+
+            if (isCorrect) {
+                selectedCard.classList.add('correct');
+                score += 25;
+                document.getElementById('reputation-badge').innerText = `Reputasi: ${score} XP`;
+                reportBox.style.backgroundColor = 'rgba(16, 185, 129, 0.15)';
+                reportBox.style.color = '#a7f3d0';
+                reportBox.style.borderLeft = '4px solid var(--success-green)';
+            } else {
+                selectedCard.classList.add('wrong');
+                reportBox.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
+                reportBox.style.color = '#fecaca';
+                reportBox.style.borderLeft = '4px solid var(--danger-red)';
+
+                // Sorot jawaban yang benar agar siswa belajar
+                const cards = document.querySelectorAll('.prescription-card');
+                patientsData[currentPatientIndex].options.forEach((opt, idx) => {
+                    if (opt.correct) {
+                        cards[idx].classList.add('correct');
+                    }
+                });
+            }
+
+            // Ganti teks jika sudah di pasien terakhir
+            const nextBtn = document.getElementById('btn-next-patient');
+            if (currentPatientIndex === patientsData.length - 1) {
+                nextBtn.innerText = "Lihat Evaluasi Medis Akhir 🎓";
+            } else {
+                nextBtn.innerText = "Sembuhkan Pasien Berikutnya →";
+            }
+            nextBtn.style.display = 'inline-block';
+        }
+
+        function nextPatient() {
+            currentPatientIndex++;
+            if (currentPatientIndex < patientsData.length) {
+                loadPatient();
+            } else {
+                finishClinicGrade();
+            }
+        }
+
+        function finishClinicGrade() {
+            document.getElementById('screen-game').style.display = 'none';
+            document.getElementById('screen-result').style.display = 'block';
+
+            document.getElementById('final-score').innerText = `Total Reputasi: ${score} XP`;
+
+            const icon = document.getElementById('final-icon');
+            const title = document.getElementById('result-title');
+            const desc = document.getElementById('result-desc');
+
+            if (score === 100) {
+                icon.innerText = '🩺⭐⭐⭐';
+                title.innerText = "Dokter Spesialis Konsultan!";
+                desc.innerText = "Diagnosis sempurna tanpa malpraktik! Anda memahami seluk beluk konfigurasi privasi, responsivitas, dan siklus peluncuran fitur integrasi Google Sites secara mendalam.";
+            } else if (score >= 50) {
+                icon.innerText = '🩺⭐⭐';
+                title.innerText = "Dokter Umum Terakreditasi";
+                desc.innerText = "Kerja bagus! Anda mampu mengenali sebagian besar jenis kendala integrasi Google Workspace, namun perlu ketelitian ekstra pada aspek kontrol otentikasi pengguna.";
+            } else {
+                icon.innerText = '🏥⭐';
+                title.innerText = "Asisten Klinik Magang";
+                desc.innerText = "Jangan berkecil hati. Pelajari kembali materi manajemen akses Google Drive, publikasi Google Sites, serta batasan Google Forms, lalu cobalah kembali praktik ini!";
+            }
+        }
+
+        function restartClinic() {
+            currentPatientIndex = 0;
+            score = 0;
+            document.getElementById('reputation-badge').innerText = `Reputasi: 0 XP`;
+            document.getElementById('screen-result').style.display = 'none';
+            document.getElementById('screen-welcome').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
